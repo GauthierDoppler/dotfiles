@@ -170,9 +170,7 @@ if [[ "$PROFILE" == desktop && ! -e "$HOME/.local/bin/herdr-app" ]]; then
   echo "Installing Herdr..."
   curl -fsSL https://releases.herdr.dev/app/install.sh | sh
 fi
-if [[ "$PROFILE" == desktop && -x "$HOME/.local/bin/grove" ]]; then
-  "$HOME/.local/bin/grove" herdr install || warn "grove herdr install failed — cmd-shift-n has no mod"
-fi
+rm -f "$HOME/.local/bin/grove"
 if [[ "$PROFILE" == desktop ]]; then
   "$HOME/.local/bin/atelier" herdr install || warn "atelier herdr install failed — cmd-o has no mod"
 fi

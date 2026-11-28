@@ -106,12 +106,12 @@ _project_jump() {
     fi
   fi
 
-  if [[ -n $HC_TERMINAL_ID && -z $TMUX && -n $branch ]] && command -v grove &>/dev/null; then
+  if [[ -n $HC_TERMINAL_ID && -z $TMUX && -n $branch && -x $HOME/.local/bin/atelier ]]; then
     local -a replace
     if [[ $(hc get "$HC_TERMINAL_ID" --json 2>/dev/null) =~ '"herdr\.space":"([^"]+)"' ]]; then
       replace=(--replace-space "$match[1]")
     fi
-    grove -C "$root" attach "$branch" "${replace[@]}"
+    "$HOME/.local/bin/atelier" -C "$root" worktree attach "$branch" "${replace[@]}"
     return
   fi
 
@@ -124,10 +124,10 @@ _project_jump() {
     printf '\e]2;%s\a' "$tab"
   fi
 
-  command -v grove &>/dev/null || return 0
+  [[ -x $HOME/.local/bin/atelier ]] || return 0
   [[ -n $branch ]] || return 0
 
-  grove attach "$branch"
+  "$HOME/.local/bin/atelier" worktree attach "$branch"
 }
 
 # ─── Optional sources ─────────────────────────────────────

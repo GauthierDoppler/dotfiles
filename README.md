@@ -97,7 +97,7 @@ tool that silently drops lines stops being trustworthy for the ones that matter.
 #### Project setups
 
 `project <name> <path> [tab name]` defines a shell function that enters a
-project in its default state: `cd`, rename the ghostty tab, and `grove attach`
+project in its default state: `cd`, rename the ghostty tab, and `atelier worktree attach`
 on the main worktree's branch — creating that session if it does not exist, or
 switching to it if you are already in tmux. So `biogroup` gets you from anywhere
 to the right project on its main session.
@@ -107,7 +107,7 @@ carry absolute paths. Add them to `~/.zshrc` **below the load line**:
 
 ```sh
 project biogroup ~/Developer/theodo/bp-api "Biogroup"
-project grove    ~/Developer/perso/grove-ai
+project g-app    ~/Developer/perso/g-app
 ```
 
 Three fields, and nothing per-project anywhere else. The tab name defaults to
@@ -117,7 +117,7 @@ ordinary shell function.
 A registration whose path does not exist is skipped silently, so one block can
 be carried to a machine that has not cloned everything. A name that already
 resolves to a command is skipped with a warning, rather than shadowing it. With
-no `grove` on `PATH`, or a path that is not a git repo, the `cd` still happens
+no `~/.local/bin/atelier`, or a path that is not a git repo, the `cd` still happens
 and nothing else does.
 
 Claude Code is the awkward one: it has no user-scope local settings file, and it

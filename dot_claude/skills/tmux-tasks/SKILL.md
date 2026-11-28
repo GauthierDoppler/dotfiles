@@ -135,7 +135,7 @@ must stay non-executable.
 `.tmux/` is untracked, so a worktree created by a worktree manager starts without it and
 `Prefix + e` will report no tasks there.
 
-If the project uses grove, add a line to its `.grove/setup.sh` — which runs after a worktree is
+If the project uses `atelier worktree`, add a line to its `.grove/setup.sh` — which runs after a worktree is
 created, with `GROVE_REPO_ROOT` and `GROVE_WORKTREE_PATH` set:
 
 ```bash
@@ -146,7 +146,7 @@ created, with `GROVE_REPO_ROOT` and `GROVE_WORKTREE_PATH` set:
 and silently skips directories.
 
 This is the only place the two systems touch, and the dependency points one way: tmux tasks know
-how to survive a worktree; grove knows nothing about tmux tasks.
+how to survive a worktree; the worktree manager knows nothing about tmux tasks.
 
 ## Worked examples
 

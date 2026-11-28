@@ -1,88 +1,90 @@
 ---
 name: grove
 description: >-
-  Set up or debug Grove — the git-worktree manager that gives each worktree its own workspace, a
-  tmux session or a herdr space (`~/Developer/perso/grove-ai`). Use this WHENEVER the user wants to configure worktrees for a
-  project: "set up grove here", "add a grove config", "make new worktrees get my .env files",
-  "configure the tmux windows for this repo", "copy untracked files into new worktrees", "change
-  where worktrees are created", or when a worktree comes up broken — missing env files, wrong
-  windows, a session or space that won't attach, or orphaned ones. Also use when writing or editing
-  `.grove/config.yaml` or `.grove/setup.sh`.
+  Set up or debug `atelier worktree` — the git-worktree manager (formerly grove) that gives each
+  worktree its own workspace, a tmux session or a herdr space. Use this WHENEVER the user wants to
+  configure worktrees for a project: "set up grove here", "add a worktree config", "make new
+  worktrees get my .env files", "configure the tmux windows for this repo", "copy untracked files
+  into new worktrees", "change where worktrees are created", or when a worktree comes up broken —
+  missing env files, wrong windows, a session or space that won't attach, or orphaned ones. Also
+  use when writing or editing `.grove/config.toml` or `.grove/setup.sh`.
 disable-model-invocation: true
 ---
 
-# grove
+# atelier worktree
 
-Grove manages git worktrees and gives each one its own **workspace**: a tmux session or a herdr
-space, built from the same config. `grove` alone opens an interactive cockpit; the subcommands
-are scriptable.
+`atelier worktree` (alias `wt`) manages git worktrees and gives each one its own **workspace**: a
+tmux session or a herdr space, built from the same config. It is grove ported into atelier; the
+config folder is still `.grove/` and the tags are still `grove.*`.
 
 ```bash
-grove                      # interactive cockpit (default)
-grove ls                   # worktrees + workspace status
-grove new <branch> [--focus]  # create worktree + workspace, --focus switches to it
-grove attach <branch>      # switch to the workspace, creating it if missing
-grove delete <branch> [-f] # remove worktree and close its workspace (-f: modified/untracked files)
-grove kill <branch>        # close the workspace, keep the worktree
-grove prune                # close this repo's workspaces whose worktree is gone
-grove herdr install        # write the grove-new herdr mod (cmd-shift-n) into ~/.config/herdr-app
+atelier worktree                         # picker (fzf in tmux), same as `worktree pick`
+atelier worktree ls                      # worktrees, a filled dot where a workspace is open
+atelier worktree new <branch> [--focus]  # create worktree + workspace, --focus switches to it
+atelier worktree attach <branch>         # switch to the workspace, opening it if missing
+atelier worktree delete <branch> [-f]    # close the workspace, then remove the worktree; branch kept
+atelier worktree kill <branch>           # close the workspace, keep the worktree
+atelier worktree prune                   # close this repo's workspaces whose worktree is gone
 ```
 
-Every command takes `--adapter tmux|herdr`. Without it: `workspace.adapter` from the config, then
-`$TMUX` set → tmux, `$HC_TERMINAL_ID` set → herdr, else tmux.
+Global flags go **before** `worktree`: `atelier --mux tmux|herdr -C <dir> worktree …`. Without
+`--mux`: the multiplexer this runs in (`$TMUX`, else `$HC_TERMINAL_ID`), else
+`workspace.adapter` from the config, else tmux.
+
+| where | picker | new | archive |
+| --- | --- | --- | --- |
+| tmux | `Prefix + g` (`enter` attach, `ctrl-n` new from the query, `ctrl-x` kill, `ctrl-d`/`D` delete) | `ctrl-n` | `ctrl-d`/`D` |
+| herdr | `cmd-g` (`atelier-worktrees`: `enter`, `ctrl-x`) | `cmd-shift-n` | `cmd-shift-backspace` |
 
 **A new branch starts from `origin/<default branch>`** (read from `origin/HEAD`, e.g. `develop`),
 whatever the root has checked out. A branch that exists locally is checked out as is; one on
 `origin` starts from `origin/<branch>`.
 
-Cockpit keys: `j/k` move · `Enter` attach · `n` new · `d` delete · `D` force delete · `x` kill
-session · `q` quit.
-
-**Grove must be run from the repository root.** It refuses to run from inside a worktree.
+**From inside a linked worktree, commands act on the main worktree** and its config.
 
 ## Configuration
 
-Two optional files, deep-merged with the project file winning:
+Two optional TOML files, merged table by table with the project file winning:
 
-1. `~/.config/grove/config.yaml` — personal defaults across every repo.
-2. `<repo-root>/.grove/config.yaml` — committed with the repo.
+1. `~/.config/grove/config.toml` (`$XDG_CONFIG_HOME/grove/`) — personal defaults across every repo.
+2. `<repo-root>/.grove/config.toml` — the project's.
 
-Nested blocks (`tmux`, `worktrees`) merge key-by-key, so a project can override one key without
-discarding the rest. **Arrays (`template_files`, `default_windows`) replace wholesale** — a
-project that sets `default_windows` discards the global list entirely, it does not append.
+**Arrays (`template_files`, `default_windows`) replace wholesale** — a project that sets
+`default_windows` discards the global list entirely, it does not append. **Unknown keys are
+refused**, and so is any `config.yaml` (even beside a TOML), with how to convert it.
 
-> The repo's README lists user-global config under "not yet ported". Verify it actually takes
-> effect before relying on it; put settings in the project file if in doubt.
+```toml
+[workspace]
+adapter = "auto"                  # auto | tmux | herdr
+shell = "zsh"                     # default $SHELL, else bash
 
-```yaml
-workspace:
-  adapter: "auto"                  # auto | tmux | herdr
+[tmux]
+session_prefix = "grove_"
+session_name_format = "{prefix}{project}_{branch}_{key}"
 
-tmux:
-  session_prefix: "grove_"         # tmux only
-  session_name_format: "{prefix}{project}_{branch}_{key}"   # tmux only
-  default_shell: "zsh"             # both adapters
+[worktrees]
+path = "./.claude/worktrees/"     # relative -> repo root; absolute used as-is; ~ and $VAR expand
+setup_script = ".grove/setup.sh"
+template_files = []
 
-worktrees:
-  path: "./.claude/worktrees/"     # relative -> repo root; absolute used as-is; ~ and $VAR expand
-  setup_script: ".grove/setup.sh"
+[[worktrees.default_windows]]
+name = "cc"
+command = "claude"
+focus = true
 
-  default_windows:
-    - name: "cc"
-      command: "claude"
-      focus: true
-    - name: "dev"
-      focus_pane: 1                # 1-based
-      layout: "even-horizontal"
-      panes:
-        - command: "pnpm i"
-        - command: "cd packages/backend && pnpm i"
-          split: "vertical"        # vertical | horizontal
-    - name: "warmup"
-      command: "./gradlew assembleDebug"
-      keep_shell: false            # window closes when the command ends (default: true, a shell stays)
+[[worktrees.default_windows]]
+name = "dev"
+focus_pane = 1                    # 1-based
+layout = "even-horizontal"
+panes = [
+  { command = "pnpm i" },
+  { command = "cd packages/backend && pnpm i", split = "vertical" },   # vertical | horizontal
+]
 
-  template_files: []
+[[worktrees.default_windows]]
+name = "warmup"
+command = "./gradlew assembleDebug"
+keep_shell = false                # window closes when the command ends (default: true)
 ```
 
 `worktrees.path` affects **new** worktrees only. Existing ones are always found by their real
@@ -90,13 +92,13 @@ path from `git worktree list`, so changing it never orphans them.
 
 ## Keeping `.grove/` out of the repo
 
-The user keeps grove setups untracked — they are personal tooling, not project config, and this
+The user keeps `.grove/` setups untracked — they are personal tooling, not project config, and this
 matters most on repos we do not own. Use the `git skip` alias (defined in `dot_gitconfig`), which
 picks the right mechanism automatically:
 
 ```bash
-git skip .grove/config.yaml .grove/setup.sh    # hide them
-git unskip .grove/config.yaml                  # reverse it
+git skip .grove/config.toml .grove/setup.sh    # hide them
+git unskip .grove/config.toml                  # reverse it
 ```
 
 - **File is untracked** → appended to `.git/info/exclude`, a repo-local ignore that is never
@@ -111,15 +113,15 @@ One caveat for the tracked case: `--skip-worktree` can make a later `git pull` f
 oddly if upstream modifies that same file. If a pull complains about `.grove/`, `git unskip` it,
 pull, then `git skip` it again.
 
-## Workspace identity — and why it matters beyond grove
+## Workspace identity
 
 A workspace belongs to a worktree, never to a name:
 
-- **tmux**: grove sets `@grove_project`, `@grove_root` and `@grove_worktree` on every session it
+- **tmux**: atelier sets `@grove_project`, `@grove_root` and `@grove_worktree` on every session it
   creates or attaches to, and finds sessions by those tags. The session picker (`atelier sessions
   pick`) groups "sessions of this project" by `@grove_root`. The name format
   (`{prefix}{project}_{branch}_{key}`) only names new sessions, so changing it is safe.
-- **herdr**: grove labels every terminal it starts `grove.worktree`, `grove.root` and
+- **herdr**: atelier labels every terminal it starts `grove.worktree`, `grove.root` and
   `grove.project`, and finds the space through `hc ls --label`. A space whose labelled terminals
   have all been closed is no longer found; `attach` then opens a new one.
 
@@ -137,12 +139,13 @@ config — must be put there deliberately. Two mechanisms:
 | `template_files` + `.grove/templates/` | files that are the *same* in every worktree and safe to commit as templates. Copied preserving permissions. |
 | `.grove/setup.sh` | anything else — copying real (uncommittable) files from the main worktree, installing deps, running migrations |
 
-Order: worktree → `template_files` → `setup.sh` → workspace. The script runs **before** any
+Order: worktree → `template_files` → `setup.sh` → workspace. The script runs with `sh` (not its
+shebang), cwd the worktree, **before** any
 window exists, with `GROVE_WORKTREE_PATH`, `GROVE_BRANCH` and `GROVE_REPO_ROOT` in the
 environment, so agents start with the files already in place. A script prepares files only; a
 background job (a Gradle warmup) is a `default_windows` entry with `keep_shell: false`, which
-works the same in tmux and herdr. If any step fails, grove removes the worktree, and the branch
-too when it created it.
+works the same in tmux and herdr. If any step fails, the worktree is removed, and the branch
+too when this run created it.
 
 The house pattern (from `bp-api`):
 
@@ -180,15 +183,15 @@ Two things to respect when extending it:
 
 ## Setting up a new project
 
-1. `cd` to the repo root (not a worktree). Confirm with `git rev-parse --show-toplevel`.
-2. Create `.grove/config.yaml`. Set `worktrees.path` if the default `worktrees/` is wrong for
+1. `cd` to the repo. Confirm with `git rev-parse --show-toplevel`.
+2. Create `.grove/config.toml`. Set `worktrees.path` if the default `worktrees/` is wrong for
    this repo — check whether that path is gitignored.
 3. List the windows the user actually opens by hand; that is what `default_windows` should be.
 4. If the repo has gitignored files a worktree needs, write `.grove/setup.sh`, `chmod +x` it,
    and point `worktrees.setup_script` at it.
-5. `git skip .grove/config.yaml .grove/setup.sh` so the setup stays untracked.
-6. Verify with a throwaway branch: `grove new tmp-check`, confirm the files and windows landed,
-   then `grove delete tmp-check -f`.
+5. `git skip .grove/config.toml .grove/setup.sh` so the setup stays untracked.
+6. Verify with a throwaway branch: `atelier worktree new tmp-check`, confirm the files and
+   windows landed, then `atelier worktree delete tmp-check -f`.
 
 Do not report it working until step 6 has actually run.
 
@@ -196,18 +199,16 @@ Do not report it working until step 6 has actually run.
 
 | symptom | cause |
 | --- | --- |
-| grove refuses to start | run from inside a worktree; `cd` to the repo root |
-| new worktree missing env files | `setup_script` not set, not executable, or `cp_if_exists` used on a directory |
-| global config seems ignored | may not be ported yet — move the setting into `.grove/config.yaml` |
+| "config.yaml is no longer read" | convert it to `.grove/config.toml` (`tmux.default_shell` becomes `workspace.shell`), delete the YAML |
+| "unknown field" | a key atelier does not know; check the example above |
+| new worktree missing env files | `setup_script` not set, or `cp_if_exists` used on a directory |
 | project's windows replaced the global ones | expected: arrays replace, they do not merge |
-| session picker no longer scopes to the project | session predates grove's tmux options: `grove attach` to it once to tag it |
-| sessions or spaces linger after deleting worktrees | `grove prune` (untagged sessions are never pruned) |
-| "no running Herdr window" | herdr adapter chosen but the app is closed: open Herdr, or `--adapter tmux` |
+| session picker no longer scopes to the project | session predates the tags: `atelier worktree attach` to it once to tag it |
+| sessions or spaces linger after deleting worktrees | `atelier worktree prune` (untagged sessions are never pruned) |
 | new branch error about `set-head` | the repo has no `origin/HEAD`: `git remote set-head origin --auto` |
-| `cmd-shift-n` does nothing in herdr | mod missing: `grove herdr install` |
-| `.grove/` shows up in `git status` | not skipped — `git skip .grove/config.yaml .grove/setup.sh` |
+| `cmd-shift-n` / `cmd-g` does nothing in herdr | mod missing: `~/.local/bin/atelier herdr install` |
+| `.grove/` shows up in `git status` | not skipped — `git skip .grove/config.toml .grove/setup.sh` |
 | `git pull` complains about `.grove/` | `--skip-worktree` on a tracked file upstream changed: `git unskip`, pull, `git skip` again |
 
-Grove itself is a Bun/TypeScript project at `~/Developer/perso/grove-ai`. Rebuild and reinstall
-the binary after pulling with `bun run install:cli`. Tests are `bun run test` (vitest) — **not**
-`bun test`, whose runner is incompatible with `@effect/vitest`.
+The code lives in atelier (`src/worktree*`); its `AGENTS.md` "Worktrees" section holds the
+mechanics.

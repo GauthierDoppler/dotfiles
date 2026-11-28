@@ -125,8 +125,8 @@ the tests that enforce them. What this repo owes it:
 ## Tmux
 
 **There is no session persistence — no tmux-resurrect, no tmux-continuum, no
-tpm — and that is deliberate.** `grove` (see the `grove` skill) is the session
-factory: a session is derived from a worktree plus `.grove/config.yaml`, so
+tpm — and that is deliberate.** `atelier worktree` (see the `grove` skill) is the
+session factory: a session is derived from a worktree plus `.grove/config.toml`, so
 recreating it reconstructs what the project *is*, where a save-file restores
 whatever was open at the last checkpoint. Do not add a persistence plugin.
 
@@ -161,6 +161,9 @@ atelier's `AGENTS.md`.
 | `Prefix + e` | `atelier tasks pick` | the project's `.tmux/` tasks (the `tmux-tasks` skill covers writing them) |
 | `Prefix + u` | `atelier pick popup` | URLs and paths in the pane: `Enter` open, `Ctrl-y` copy (OSC 52), `Ctrl-o` OS opener, `Ctrl-v` preview markdown |
 | `Prefix + m` | `atelier preview pick` | a markdown file of the session's checkout, in the preview |
+| `Prefix + g` | `atelier worktree pick` | worktrees of the session's repo: `Enter` attach, `Ctrl-n` new, `Ctrl-x` kill, `Ctrl-d`/`D` delete |
+| `Prefix + o` | `atelier projects pick` | the `project` registrations of `~/.zshrc` |
+| `Prefix + a` | `atelier agents pick` | every pane running Claude Code, across sessions |
 
 Every picker is the same fzf: `j`/`k` move, `i` searches, `esc` leaves search
 then closes. `.tmux/` is ignored globally (`git/ignore`).
@@ -180,7 +183,7 @@ cannot be attributed to a window stops being trusted. Tasks still ring.
 ## One-shot command popup
 
 `Prefix + Enter` opens a popup that takes **one** command, rooted on
-`#{session_path}`, so `grove` or `g sync` act on the right repo from any window.
+`#{session_path}`, so `g sync` acts on the right repo from any window.
 It is a real interactive zsh with a private `ZDOTDIR` at `tmux/oneshot/`:
 `preexec` marks that a command ran (a bare Enter does not spend the shot),
 `precmd` prints `✓` or `✗ exit N` and waits for one key whatever the outcome, so
@@ -195,13 +198,13 @@ the source, `HISTFILE` after), with a `.gitignore` as backstop.
 ## Project jump
 
 `project <name> <path> [tab]` in `dot_zshrc` defines a function `<name>` that
-`cd`s, renames the terminal tab and `grove attach`es the main worktree's branch.
+`cd`s, renames the terminal tab and `atelier worktree attach`es the main worktree's branch.
 Registrations (`project biogroup ~/Developer/theodo/biogroup "Biogroup"`) carry
 absolute paths, so they are **machine-local**, below the load line of
 `~/.zshrc`; `local-diff` reports each one every run, accepted, not filtered. A missing
 path is skipped silently, a name that shadows a command *loudly*. **The branch is
 derived, never hardcoded to `main`** (first `git worktree list --porcelain`
-entry, else `origin/HEAD`); everything after the `cd` is guarded on `grove` and a
+entry, else `origin/HEAD`); everything after the `cd` is guarded on atelier and a
 git repo. **The tab name is set once**: tmux keeps `set-titles off`, and inside
 tmux the OSC 2 goes through passthrough (inner ESCs doubled). Rejected
 alternatives are in atelier's `docs/design-notes.md`.
@@ -255,7 +258,7 @@ tooling, so they are versioned and portable rather than living loose in
 | skill | covers |
 | ----- | ------ |
 | `tmux-tasks` | writing `<project>/.tmux/` task scripts for the `Prefix + e` picker |
-| `grove`      | `.grove/config.yaml` and `.grove/setup.sh` for worktree setup |
+| `grove`      | `atelier worktree`: `.grove/config.toml` and `.grove/setup.sh` for worktree setup |
 
 `.claude/skills/` holds project-scope skills, active only when working inside
 this repo and never linked into `~/.claude`. Besides `add-config`, `to-spec`,
@@ -278,9 +281,10 @@ They are symlinked **one by one** by `atelier setup`, never as a directory:
 `~/.claude/skills` also holds skills installed by Claude Code itself (several of
 them symlinks into `~/.agents/skills`), and linking the parent would hide them.
 
-**Grove and the tmux tooling stay separate.** Grove is a general worktree
-manager and must not grow knowledge of `.tmux/`. The one place they touch is
-documented in the `tmux-tasks` skill, not the `grove` one: `.tmux/` is untracked,
+**The worktree manager and the tmux tooling stay separate.** `atelier worktree`
+is a general worktree manager and must not grow knowledge of `.tmux/`. The one
+place they touch is documented in the `tmux-tasks` skill, not the `grove` one:
+`.tmux/` is untracked,
 so a project that uses both copies it across in its own `.grove/setup.sh`. The
 dependency points one way only.
 
