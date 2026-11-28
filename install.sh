@@ -170,14 +170,20 @@ if [[ "$PROFILE" == desktop && ! -e "$HOME/.local/bin/herdr-app" ]]; then
   echo "Installing Herdr..."
   curl -fsSL https://releases.herdr.dev/app/install.sh | sh
 fi
+if [[ "$PROFILE" == remote && ! -x "$HOME/.local/bin/herdr-core" ]]; then
+  echo "Installing herdr-core..."
+  curl -fsSL https://releases.herdr.dev/core/install.sh | sh
+fi
 rm -f "$HOME/.local/bin/grove"
 if [[ "$PROFILE" == desktop ]]; then
   "$HOME/.local/bin/atelier" herdr install || warn "atelier herdr install failed — cmd-o has no mod"
 fi
 
 # ─── Phase 10b: Services ───────────────────────────────────
-"$HOME/.local/bin/atelier" service install --repo "$DOTFILES" \
-  || warn "atelier service install failed — see above"
+if [[ "$PROFILE" == desktop ]]; then
+  "$HOME/.local/bin/atelier" service install --repo "$DOTFILES" \
+    || warn "atelier service install failed — see above"
+fi
 
 # ─── Phase 11: App registration ────────────────────────────
 if [[ "$OS" == Darwin && -d "$DOTFILES/dot_claude/hooks/ClaudeCodeNotifier.app" ]]; then

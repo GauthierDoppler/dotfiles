@@ -9,7 +9,7 @@ brew "lazygit"
 brew "lazydocker"
 brew "fnm"
 brew "pipx"
-brew "terminal-notifier"
+brew "terminal-notifier" if OS.mac?
 brew "go"
 brew "pnpm"
 brew "gh"

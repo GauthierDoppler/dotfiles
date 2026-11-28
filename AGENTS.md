@@ -51,7 +51,11 @@ change there is installed by re-running `install.sh` or `cargo install --locked
 `AGENTS.md`); use the `/add-config` skill to add an entry. It backs up as
 `*.bak`, `*.bak.1`, …, is idempotent, refuses a folder without `links.toml`,
 and prunes only dangling links into the repo. Profile `remote` (default off
-macOS) skips `desktop_only` links, casks and the keyboard layout.
+macOS) skips `desktop_only` links, casks, `if OS.mac?` formulae, the keyboard
+layout, the Herdr app and the services, and installs herdr-core instead: it
+targets a headless agent VM that the Herdr app on a Mac or phone drives over SSH.
+`services.toml` has no per-profile flag (atelier rejects unknown keys), so
+`install.sh` skips `service install` on `remote`.
 
 **Naming convention:**
 - `~/.config/*` folders → stored as-is (e.g., `ghostty/`, `lazygit/`)

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Generate an SSH key, add to agent, copy pubkey to clipboard.
+# Generate an SSH key, add to agent, copy pubkey to clipboard (printed off macOS).
 # Usage: ssh-setup [key-name]   (default: id_ed25519)
 
 set -euo pipefail
@@ -7,10 +7,19 @@ set -euo pipefail
 name="${1:-id_ed25519}"
 key_path="$HOME/.ssh/$name"
 
+share_pubkey() {
+  if command -v pbcopy &>/dev/null; then
+    pbcopy < "${key_path}.pub"
+    echo "Public key copied to clipboard."
+  else
+    echo "Public key:"
+    cat "${key_path}.pub"
+  fi
+}
+
 if [[ -f "$key_path" ]]; then
   echo "Key already exists: $key_path"
-  pbcopy < "${key_path}.pub"
-  echo "Public key copied to clipboard."
+  share_pubkey
   exit 0
 fi
 
@@ -23,5 +32,4 @@ ssh-keygen -t ed25519 -C "gauthier.doppler@theodo.com" -f "$key_path"
 eval "$(ssh-agent -s)"
 ssh-add "$key_path"
 
-pbcopy < "${key_path}.pub"
-echo "Public key copied to clipboard."
+share_pubkey
