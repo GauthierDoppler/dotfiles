@@ -180,6 +180,17 @@ prompt. `after-select-window` clears the marker: going to look dismisses it.
 bell, `preferredNotifChannel: notifications_disabled`. A beep or banner that
 cannot be attributed to a window stops being trusted. Tasks still ring.
 
+## Push guard
+
+`dot_claude/hooks/block-push-main` is a `PreToolUse` hook on `Bash` that denies
+any `git push` updating `main` or `master` on a remote: an explicit refspec
+(`main`, `x:main`, `+main`, `:main`, `HEAD` while on main), `--all`/`--mirror`,
+or a bare push from main. Agents stay autonomous by pushing a branch and merging
+with `gh pr merge`, so CI runs before anything reaches main. It splits the
+command on `&&`, `||`, `;` and `|` and follows `cd` and `git -C`; it is a guard
+against mistakes, not a sandbox (an alias or a script that pushes gets through).
+Without `jq` it warns and allows. Tests: `bats tests/`.
+
 ## One-shot command popup
 
 `Prefix + Enter` opens a popup that takes **one** command, rooted on

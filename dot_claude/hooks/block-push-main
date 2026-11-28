@@ -1,0 +1,146 @@
+#!/bin/bash
+# Claude Code PreToolUse hook (Bash): deny a `git push` that updates main or
+# master on a remote. Agents push a branch and merge through a PR instead.
+
+set -uo pipefail
+
+PROTECTED_RE='^(main|master)$'
+
+jq_bin=""
+for candidate in jq /opt/homebrew/bin/jq /usr/local/bin/jq /home/linuxbrew/.linuxbrew/bin/jq /usr/bin/jq; do
+  if command -v "$candidate" &>/dev/null; then
+    jq_bin="$(command -v "$candidate")"
+    break
+  fi
+done
+if [[ -z "$jq_bin" ]]; then
+  echo "block-push-main: jq not found, push to main is not guarded" >&2
+  exit 0
+fi
+
+input="$(cat)"
+command="$("$jq_bin" -r '.tool_input.command // empty' <<<"$input")"
+cwd="$("$jq_bin" -r '.cwd // empty' <<<"$input")"
+[[ -n "$command" && "$command" == *push* ]] || exit 0
+[[ -n "$cwd" ]] || cwd="$PWD"
+
+deny() {
+  # shellcheck disable=SC2016
+  "$jq_bin" -n --arg reason "$1" '{
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
+      permissionDecisionReason: $reason
+    }
+  }'
+  exit 0
+}
+
+reason_for() {
+  echo "Pushing to '$1' is blocked: main only moves through a pull request. Push a branch, open a PR (gh pr create), and merge it with gh pr merge once CI is green."
+}
+
+current_branch() {
+  git -C "$1" symbolic-ref --quiet --short HEAD 2>/dev/null
+}
+
+is_protected() {
+  local ref="${1#refs/heads/}"
+  [[ "$ref" =~ $PROTECTED_RE ]]
+}
+
+check_push() {
+  local dir="$1"
+  shift
+  local -a positional=()
+  local all=0
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --all | --mirror | --branches) all=1 ;;
+      --repo | --receive-pack | --exec | -o | --push-option) shift ;;
+      --) shift; positional+=("$@"); break ;;
+      -*) ;;
+      *) positional+=("$1") ;;
+    esac
+    shift
+  done
+
+  local branch
+  branch="$(current_branch "$dir")"
+
+  if [[ $all -eq 1 ]]; then
+    deny "$(reason_for "main (--all/--mirror)")"
+  fi
+
+  if [[ ${#positional[@]} -le 1 ]]; then
+    if [[ -n "$branch" ]] && is_protected "$branch"; then
+      deny "$(reason_for "$branch")"
+    fi
+    return
+  fi
+
+  local refspec dst
+  for refspec in "${positional[@]:1}"; do
+    refspec="${refspec#+}"
+    if [[ "$refspec" == *:* ]]; then
+      dst="${refspec#*:}"
+    else
+      dst="$refspec"
+    fi
+    if [[ "$dst" == HEAD ]]; then
+      dst="$branch"
+    fi
+    if [[ -n "$dst" ]] && is_protected "$dst"; then
+      deny "$(reason_for "${dst#refs/heads/}")"
+    fi
+  done
+}
+
+check_segment() {
+  local -a words
+  read -ra words <<<"$1"
+  local i=0 n=${#words[@]}
+  local dir="$cwd"
+
+  while [[ $i -lt $n && "${words[$i]}" == *=* && "${words[$i]}" != -* ]]; do
+    i=$((i + 1))
+  done
+  [[ $i -lt $n ]] || return
+
+  if [[ "${words[$i]}" == cd ]]; then
+    local target="${words[$((i + 1))]:-$HOME}"
+    [[ "$target" == /* ]] || target="$cwd/$target"
+    cwd="$target"
+    return
+  fi
+
+  [[ "${words[$i]}" == git || "${words[$i]}" == */git ]] || return
+  i=$((i + 1))
+  while [[ $i -lt $n ]]; do
+    case "${words[$i]}" in
+      -C)
+        local target="${words[$((i + 1))]:-}"
+        [[ "$target" == /* ]] || target="$dir/$target"
+        dir="$target"
+        i=$((i + 2))
+        ;;
+      -c | --git-dir | --work-tree | --namespace) i=$((i + 2)) ;;
+      -*) i=$((i + 1)) ;;
+      *) break ;;
+    esac
+  done
+  [[ $i -lt $n && "${words[$i]}" == push ]] || return
+  check_push "$dir" "${words[@]:$((i + 1))}"
+}
+
+normalized="${command//[\"\']/}"
+normalized="${normalized//&&/$'\n'}"
+normalized="${normalized//||/$'\n'}"
+normalized="${normalized//;/$'\n'}"
+normalized="${normalized//|/$'\n'}"
+
+while IFS= read -r segment; do
+  check_segment "$segment"
+done <<<"$normalized"
+
+exit 0
