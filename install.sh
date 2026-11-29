@@ -141,7 +141,9 @@ if ! command -v bun &>/dev/null; then
 fi
 
 # ─── Phase 9: Node LTS via fnm ─────────────────────────────
-eval "$(fnm env)"
+# Named, not inferred: fnm reads the shell from the process tree, which fails
+# without a parent shell (nohup, a fresh VM).
+eval "$(fnm env --shell bash)"
 if ! fnm ls 2>/dev/null | grep -q lts-latest; then
   echo "Installing Node LTS via fnm..."
   fnm install --lts
