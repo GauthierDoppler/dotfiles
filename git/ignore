@@ -4,3 +4,4 @@
 # they can live next to the code in any repo — including ones we don't own —
 # without touching that project's own .gitignore.
 .tmux/
+/worktrees/
