@@ -67,7 +67,7 @@ targets a headless agent VM that the Herdr app on a Mac or phone drives over SSH
 Every tracked config must be portable — no `/Users/<name>` paths, no per-machine
 sockets, no work-specific tooling.
 
-**`~/.zshrc`, `~/.zprofile` and `~/.gitconfig` are stubs, not symlinks**: a
+**`~/.zshrc`, `~/.zprofile`, `~/.zshenv` and `~/.gitconfig` are stubs, not symlinks**: a
 small real file loads the tracked config (`source "$HOME/dotfiles/dot_zshrc"`,
 `[include] path = ~/dotfiles/dot_gitconfig`) and machine-local content
 accumulates below it. Installers and `git config --global` append to these files;
@@ -79,6 +79,7 @@ A stub is written only when its load line is missing.
 | ----------------------------- | ------------------------------------- |
 | `dot_zshrc`                   | `~/.zshrc`, below the load line        |
 | `dot_zprofile`                | `~/.zprofile`, below the load line     |
+| `dot_zshenv`                  | `~/.zshenv`, below the load line       |
 | `dot_gitconfig`               | `~/.gitconfig`, below the include      |
 | `dot_claude/settings.json`    | `dot_claude/settings.local.json`      |
 
@@ -86,6 +87,14 @@ A stub is written only when its load line is missing.
 SDK), every block guarded on its tool; `dot_zshrc` holds interactive setup.
 `JAVA_HOME` follows the newest JDK (`java_home` with no `-v`); a project pins its
 own in its Gradle toolchain.
+
+`dot_zshenv` puts the tool directories on `PATH` **on Linux only**, for the
+shells no rc reaches: a remote command over SSH runs `zsh -c`, and herdr-core,
+started that way, hands that `PATH` to every terminal it starts (tasks,
+`.grove/setup.sh`). systemd's `environment.d` does not reach them. On macOS,
+`/etc/zprofile`'s `path_helper` would reorder it, and the app starts the core
+with the full environment, so `dot_zshrc` keeps the Mac's `PATH`. It stays
+additive and cheap: every zsh, scripts included, reads it.
 
 `atelier local-diff` lists what has accumulated locally; each finding is a
 decision: promote it, or leave it local. It walks the stubs in `links.toml`, so
