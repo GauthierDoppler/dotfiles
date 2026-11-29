@@ -1,0 +1,11 @@
+# macOS's /etc/zprofile runs path_helper after this file and moves these behind
+# the system paths, so the Mac keeps its PATH in dot_zshrc.
+if [[ $OSTYPE == linux* ]]; then
+  for _dir in /home/linuxbrew/.linuxbrew/sbin /home/linuxbrew/.linuxbrew/bin \
+    "$HOME/.local/share/fnm/aliases/default/bin" "$HOME/.bun/bin" \
+    "$HOME/.cargo/bin" "$HOME/.local/bin"; do
+    [[ -d $_dir ]] && path=("$_dir" $path)
+  done
+  unset _dir
+  typeset -U path
+fi
