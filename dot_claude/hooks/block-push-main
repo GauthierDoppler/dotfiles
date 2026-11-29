@@ -37,7 +37,7 @@ deny() {
 }
 
 reason_for() {
-  echo "Pushing to '$1' is blocked: main only moves through a pull request. Push a branch, open a PR (gh pr create), and merge it with gh pr merge once CI is green."
+  echo "Pushing to '$1' is blocked: main only moves through a pull request. Push a branch, open a PR (gh pr create), and merge it with gh pr merge once CI is green. A bare push is judged on the branch checked out when the command starts: if this command switches branch first, name it (git push origin <branch>)."
 }
 
 current_branch() {
