@@ -319,15 +319,18 @@ with `git subtree`). Pre-fold history: `git log <merge>^2`. Upstream kickstart i
 not tracked; do not merge from it.
 
 **Structure:** `nvim/init.lua` loads `config.options`, `config.keymaps`,
-`config.autocmds`, `config.lazy` in that order; plugins via lazy.nvim in
-`lua/config/lazy.lua`, custom ones in `lua/custom/plugins/`, kickstart extras in
-`lua/kickstart/plugins/`. **LSP keymaps** live in one `LspAttach` autocommand in
-the Telescope section of `lazy.lua`; `grn`/`gra` are Neovim 0.11+ defaults.
+`config.autocmds`, `config.lazy` in that order; `lua/config/lazy.lua` is the
+lazy.nvim bootstrap importing `lua/plugins/`, one file per domain. **LSP
+keymaps** live in one `LspAttach` autocommand in `lua/plugins/lsp.lua`;
+Neovim's global `gr*`/`gO` defaults are deleted so `gr` does not wait.
+
+**No auto-save**: agents write the same files on disk, so an unsaved buffer must
+raise Neovim's W11 warning rather than be written over silently; formatting
+runs only on an explicit `:w`.
 
 **Formatting:** Stylua (`nvim/.stylua.toml`), checked by
 `.github/workflows/stylua.yml` at the **repo root** (a workflow under
 `nvim/.github/` never runs); run `stylua --check nvim/` before pushing.
-**Smoke test:** `nvim/scripts/test-config.sh`.
 
 ## Kotlin and Swift (KMP + native mobile)
 
@@ -335,10 +338,11 @@ the Telescope section of `lazy.lua`; `grn`/`gra` are Neovim 0.11+ defaults.
 unmaintained and does not model multiplatform source sets or `expect`/`actual`;
 JetBrains' `kotlin-lsp` is pre-alpha and JVM-only; both give diagnostics wrong
 often enough to be worse than none. Kotlin in Neovim is treesitter, ripgrep and
-ktlint; the rest happens in Android Studio and Xcode. **Do not add a Kotlin LSP,
-and do not add DAP for Kotlin or Swift.** Swift's `sourcekit-lsp` is the
-exception, added to `servers` in `lsp.lua` **after** `ensure_installed` (mason has
-no package) and guarded on `executable('sourcekit-lsp')`.
+ktlint; the rest happens in Android Studio and Xcode. **Do not add a Kotlin
+LSP.** Swift's `sourcekit-lsp` is the exception, added to `servers` in `lsp.lua`
+**after** `ensure_installed` (mason has no package) and guarded on
+`executable('sourcekit-lsp')`. **There is no DAP, for any language**: debugging
+tools are given to Claude, not to Neovim.
 
 **Formatters are not in the `Brewfile`**: `ktlint` comes from mason (brew's pulls
 a second JDK); `swift-format` runs as `xcrun swift-format` (not shimmed into
@@ -391,7 +395,9 @@ both sides are in atelier's `AGENTS.md`.
 `<leader>mr` runs `atelier preview <file>` (focus or open its browser tab — tab
 reuse is JXA, macOS only); the page re-renders on save and follows the nvim
 cursor. Its purpose is **annotation**: "copy all" yields `path` + `L12-L14:
-comment` lines for an agent. One permanent server, `atelier preview serve`, runs
+comment` lines for an agent; in Neovim, `<leader>a` sends the same line for the
+cursor line or selection straight to the session's Claude Code prompt through
+`atelier agents send`. One permanent server, `atelier preview serve`, runs
 as a service on `127.0.0.1:33440`. The page is compiled into atelier, so editing
 it means rebuilding atelier. The server has no authentication: keep it off a
 machine other users can log into.
