@@ -1,20 +1,12 @@
--- Global autocommands
--- [[ Basic Autocommands ]]
---  See `:help lua-guide-autocommands`
-
--- Highlight when yanking (copying) text
---  Try it with `yap` in normal mode
---  See `:help vim.hl.on_yank()`
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('highlight-yank', { clear = true }),
   callback = function() vim.hl.on_yank() end,
 })
 
--- Folding setup for selected languages
 vim.api.nvim_create_autocmd('FileType', {
   desc = 'Enable treesitter folding for Go, TS, Python, and Ruby',
-  group = vim.api.nvim_create_augroup('classic_indent_folds', { clear = true }),
+  group = vim.api.nvim_create_augroup('treesitter-folds', { clear = true }),
   pattern = {
     'go',
     'typescript',
@@ -34,7 +26,6 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- Trigger autoread and refresh gitsigns when Neovim regains focus or a buffer is entered
 vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'TermClose' }, {
   desc = 'Check for external file changes and refresh gitsigns',
   group = vim.api.nvim_create_augroup('auto-reload-files', { clear = true }),
@@ -45,24 +36,6 @@ vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'TermClose' }, {
   end,
 })
 
--- Auto-save the current buffer on focus lost, buffer leave, or leaving insert mode.
--- Scoped to the triggering buffer (not all buffers) and writes are pcalled so failures
--- surface in :messages instead of being swallowed by `silent!`.
-vim.api.nvim_create_autocmd({ 'FocusLost', 'BufLeave', 'InsertLeave' }, {
-  desc = 'Auto-save current buffer',
-  group = vim.api.nvim_create_augroup('auto-save', { clear = true }),
-  callback = function(args)
-    local buf = args.buf
-    if not vim.bo[buf].modified or not vim.bo[buf].modifiable then return end
-    if vim.bo[buf].buftype ~= '' or vim.api.nvim_buf_get_name(buf) == '' then return end
-    local ok, err = pcall(function()
-      vim.api.nvim_buf_call(buf, function() vim.cmd.write { mods = { silent = true } } end)
-    end)
-    if not ok then vim.notify('auto-save failed: ' .. tostring(err), vim.log.levels.WARN) end
-  end,
-})
-
--- Markdown preview: atelier preview
 local function md_preview_cursor(buf)
   local url = vim.b[buf].md_preview_cursor
   if not url then return end

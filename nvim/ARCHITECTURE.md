@@ -1,85 +1,53 @@
 # Neovim Config Architecture
 
-This repository is a Kickstart-based Neovim config refactored into modules.
-
 ## Entry Point
 
 - `init.lua`
-  - Sets global leaders and `vim.g.have_nerd_font`.
-  - Loads the main modules in this order:
-    1. `lua/config/options.lua`
-    2. `lua/config/keymaps.lua`
-    3. `lua/config/autocmds.lua`
-    4. `lua/config/lazy.lua`
+  - Sets the leaders, `vim.g.have_nerd_font` and `vim.g.headless` (skips the
+    install-on-startup paths under `nvim --headless`).
+  - Loads, in order: `config.options`, `config.keymaps`, `config.autocmds`,
+    `config.lazy`.
 
 ## Core Modules (`lua/config/`)
 
-- `lua/config/options.lua`
-  - Editor options (`vim.o`/`vim.opt`): numbers, clipboard, search, split behavior, listchars, etc.
+- `options.lua`: editor options.
+- `keymaps.lua`: global keymaps, diagnostic config, deletion of Neovim's global
+  LSP default maps (`grn`, `gra`, `grr`, `gri`, `grt`, `grx`, `gO`), window,
+  buffer and clipboard maps, `<leader>a`.
+- `autocmds.lua`: yank highlight, treesitter folds, `checktime` + gitsigns
+  refresh, markdown preview (`<leader>mr`).
+- `agent.lua`: `<leader>a`, a comment on the current line or selection piped to
+  `atelier agents send`.
+- `lazy.lua`: lazy.nvim bootstrap and `{ import = 'plugins' }`.
 
-- `lua/config/keymaps.lua`
-  - Global non-plugin keymaps.
-  - Diagnostic UI config and related keymap(s).
-  - Window, buffer, and file-path convenience mappings.
+## Plugins (`lua/plugins/`)
 
-- `lua/config/autocmds.lua`
-  - Global autocmds:
-    - yank highlight
-    - fold setup for Go/TS/Ruby
-    - auto-open Neo-tree when starting on a directory
+One file per domain, all imported by lazy:
 
-- `lua/config/lazy.lua`
-  - `lazy.nvim` bootstrap.
-  - Main plugin spec list and plugin configuration.
-  - Imports additional custom plugin specs via:
-    - `{ import = 'custom.plugins' }`
+- `editor.lua`: guess-indent, which-key (group specs), catppuccin, mini,
+  vim-tmux-navigator, todo-comments.
+- `ui.lua`: bufferline, tiny-inline-diagnostic.
+- `treesitter.lua`: parser install list, `vim.treesitter.start` on every
+  filetype.
+- `lsp.lua`: mason, lspconfig servers, and the buffer-local LSP maps set on
+  `LspAttach`.
+- `completion.lua`: blink.cmp.
+- `formatting.lua`: conform (`<leader>f`, format on save).
+- `lint.lua`: nvim-lint (ktlint).
+- `git.lua`: gitsigns, lazygit and gitbrowse maps.
+- `snacks.lua`: snacks.nvim modules and `<leader>kd` (lazydocker).
+- `picker.lua`: snacks picker options and the search maps.
+- `explorer.lua`: snacks explorer as a float (`<leader>e`).
+- `pdf.lua`: pdfreader.
 
-## Plugin Layers
+snacks.nvim is spread over `snacks.lua`, `picker.lua`, `explorer.lua` and
+`git.lua`; lazy merges the fragments (`opts` deep-merged, `keys` appended).
 
-- `lua/config/lazy.lua`
-  - Main/default plugin configuration (Kickstart-style base + your edits).
+## Other Files
 
-- `lua/kickstart/plugins/*.lua`
-  - Optional Kickstart plugin modules imported from `lua/config/lazy.lua`.
-  - Examples currently used: `autopairs`, `neo-tree`, `gitsigns`, `indent_line`.
+- `lazy-lock.json`: plugin lockfile, tracked.
 
-- `lua/custom/plugins/*.lua`
-  - Your local feature-specific plugin specs.
-  - Current split:
-    - `lua/custom/plugins/navigation.lua`
-    - `lua/custom/plugins/git.lua`
-    - `lua/custom/plugins/ui.lua`
-    - `lua/custom/plugins/init.lua` (placeholder)
+## Validation
 
-## Non-Lua Repo Structure
-
-- `lazy-lock.json`
-  - Plugin lockfile managed by `lazy.nvim`.
-
-- `scripts/test-config.sh`
-  - Headless smoke test runner with isolated XDG directories.
-
-- `tests/smoke.lua`
-  - Smoke checks executed by the script above.
-
-- `doc/`
-  - Vim help docs from Kickstart.
-
-## Where To Edit (Quick Guide)
-
-- Add/edit editor options: `lua/config/options.lua`
-- Add/edit global keymaps: `lua/config/keymaps.lua`
-- Add/edit autocmds/folding behavior: `lua/config/autocmds.lua`
-- Add/edit plugin setup:
-  - Base plugin specs: `lua/config/lazy.lua`
-  - Personal plugin groups: `lua/custom/plugins/*.lua`
-- Enable/disable Kickstart optional plugin modules:
-  - `require 'kickstart.plugins.<name>'` entries in `lua/config/lazy.lua`
-
-## Validation Workflow
-
-- Preferred local check:
-  - `scripts/test-config.sh`
-- Quick load check:
-  - `nvim --headless -u init.lua "+qa"`
-
+- `stylua --check .`
+- `nvim --headless -u init.lua "+qa"`
