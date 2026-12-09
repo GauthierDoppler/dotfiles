@@ -400,7 +400,10 @@ cursor line or selection through `atelier agents send`: on tmux it lands
 straight in the session's Claude Code prompt, unsent; on herdr, which cannot
 write into a terminal without submitting, it queues per worktree and
 `Cmd+Shift+V` (the `atelier-comments-paste` mod) pastes the queue into the
-focused Claude Code terminal. One permanent server, `atelier preview serve`, runs
+focused Claude Code terminal. `Cmd+Shift+C` toggles a Comments panel beside
+Files and Changes to review, edit and paste that queue; Herdr's tab bar cannot
+take a third panel (herdr #246), so `atelier herdr install` generates a
+`main-atelier` layout from Herdr's current `main` and keeps it in step. One permanent server, `atelier preview serve`, runs
 as a service on `127.0.0.1:33440`. The page is compiled into atelier, so editing
 it means rebuilding atelier. The server has no authentication: keep it off a
 machine other users can log into.

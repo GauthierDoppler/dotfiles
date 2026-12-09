@@ -24,6 +24,7 @@
     "cmd-s": "mod.open:atelier-sessions",
     "cmd-shift-a": "mod.open:atelier-agents",
     "cmd-shift-v": "mod.open:atelier-comments-paste",
+    "cmd-shift-c": "atelier-comments-button.toggle",
     "cmd-o": "mod.open:atelier-projects",
     "cmd-p": "mod.open:picker",
     "cmd-shift-p": "app.palette",
