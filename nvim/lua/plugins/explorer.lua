@@ -34,10 +34,23 @@ return {
           auto_close = true,
           jump = { close = true },
           layout = { preset = 'default', preview = false },
+          actions = {
+            open_or_confirm = function(picker, item, action)
+              if item and not item.dir and picker.input.filter.meta.searching then return Snacks.picker.actions.jump(picker, item, action) end
+              return require('snacks.explorer.actions').actions.confirm(picker, item, action)
+            end,
+          },
           win = {
             list = {
               keys = {
                 ['<leader>/'] = 'focus_input',
+                ['<CR>'] = 'open_or_confirm',
+                ['l'] = 'open_or_confirm',
+              },
+            },
+            input = {
+              keys = {
+                ['<CR>'] = { 'open_or_confirm', mode = { 'n', 'i' } },
               },
             },
           },
