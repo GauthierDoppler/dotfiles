@@ -37,7 +37,7 @@ return {
           win = {
             list = {
               keys = {
-                ['<leader>/'] = false,
+                ['<leader>/'] = 'focus_input',
               },
             },
           },
