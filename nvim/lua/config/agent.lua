@@ -8,7 +8,8 @@ local function send(atelier, text, row)
   vim.system(cmd, { stdin = text, text = true }, function(res)
     vim.schedule(function()
       if res.code == 0 then
-        vim.notify('sent to agent', vim.log.levels.INFO, { title = 'atelier agents send' })
+        local queued = (res.stdout or ''):match '^queued (%d+)'
+        vim.api.nvim_echo({ { queued and ('✎ ' .. queued) or '✎' } }, false, {})
       elseif res.code == 3 and not row then
         local candidates = {}
         for line in (res.stdout or ''):gmatch '[^\n]+' do
