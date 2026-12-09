@@ -396,8 +396,11 @@ both sides are in atelier's `AGENTS.md`.
 reuse is JXA, macOS only); the page re-renders on save and follows the nvim
 cursor. Its purpose is **annotation**: "copy all" yields `path` + `L12-L14:
 comment` lines for an agent; in Neovim, `<leader>a` sends the same line for the
-cursor line or selection straight to the session's Claude Code prompt through
-`atelier agents send`. One permanent server, `atelier preview serve`, runs
+cursor line or selection through `atelier agents send`: on tmux it lands
+straight in the session's Claude Code prompt, unsent; on herdr, which cannot
+write into a terminal without submitting, it queues per worktree and
+`Cmd+Shift+V` (the `atelier-comments-paste` mod) pastes the queue into the
+focused Claude Code terminal. One permanent server, `atelier preview serve`, runs
 as a service on `127.0.0.1:33440`. The page is compiled into atelier, so editing
 it means rebuilding atelier. The server has no authentication: keep it off a
 machine other users can log into.

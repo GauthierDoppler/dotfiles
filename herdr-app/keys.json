@@ -23,6 +23,7 @@
     "cmd-g": "mod.open:atelier-worktrees",
     "cmd-s": "mod.open:atelier-sessions",
     "cmd-shift-a": "mod.open:atelier-agents",
+    "cmd-shift-v": "mod.open:atelier-comments-paste",
     "cmd-o": "mod.open:atelier-projects",
     "cmd-p": "mod.open:picker",
     "cmd-shift-p": "app.palette",
