@@ -31,6 +31,15 @@ return {
             'xcuserdata',
             'worktrees',
           },
+          config = function(opts)
+            opts = require('snacks.picker.source.explorer').setup(opts)
+            local transform = opts.filter.transform
+            opts.filter.transform = function(picker, filter)
+              filter.pattern = filter.pattern:gsub('/', ' ')
+              return transform(picker, filter)
+            end
+            return opts
+          end,
           auto_close = true,
           jump = { close = true },
           layout = { preset = 'default', preview = false },
