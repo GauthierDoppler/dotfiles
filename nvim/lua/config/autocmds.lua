@@ -76,3 +76,14 @@ vim.api.nvim_create_autocmd('FileType', {
     })
   end,
 })
+
+vim.api.nvim_create_autocmd('VimEnter', {
+  desc = 'Open an empty buffer instead of a directory',
+  group = vim.api.nvim_create_augroup('directory-to-empty', { clear = true }),
+  callback = function()
+    local buf = vim.api.nvim_get_current_buf()
+    if vim.fn.isdirectory(vim.api.nvim_buf_get_name(buf)) == 0 then return end
+    vim.cmd.enew()
+    vim.api.nvim_buf_delete(buf, { force = true })
+  end,
+})
