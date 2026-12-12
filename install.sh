@@ -46,6 +46,37 @@ if [[ "$OS" == Darwin ]] && ! xcode-select -p &>/dev/null; then
   exit 1
 fi
 
+# ─── Phase 1b: Linux system packages ───────────────────────
+if [[ "$OS" == Linux ]]; then
+  if command -v apt-get &>/dev/null; then
+    missing=()
+    for pkg in build-essential ca-certificates curl file git procps zsh \
+      docker.io docker-buildx docker-compose-v2; do
+      [[ "$(dpkg-query -W -f '${db:Status-Status}' "$pkg" 2>/dev/null)" == installed ]] || missing+=("$pkg")
+    done
+    if (( ${#missing[@]} )); then
+      echo "Installing system packages: ${missing[*]}..."
+      sudo apt-get update -q
+      # docker.io conflicts with Docker's own docker-ce packages, and -y alone
+      # would remove those.
+      sudo apt-get install -y -q --no-remove "${missing[@]}"
+    fi
+  else
+    warn "no apt-get — install Homebrew's requirements, zsh and Docker (with buildx and compose) yourself"
+  fi
+
+  user="$(id -un)"
+  if getent group docker >/dev/null && ! grep -qw docker <<<"$(id -nG "$user")"; then
+    sudo usermod -aG docker "$user"
+    echo "added $user to the docker group: log in again, and run \`hc server stop\` if herdr-core runs, for its terminals to get it"
+  fi
+  zsh_path="$(command -v zsh || true)"
+  if [[ -n "$zsh_path" && "$(getent passwd "$user" | cut -d: -f7)" != */zsh ]]; then
+    sudo chsh -s "$zsh_path" "$user"
+    echo "login shell set to $zsh_path"
+  fi
+fi
+
 # ─── Phase 2: Homebrew ─────────────────────────────────────
 if ! command -v brew &>/dev/null; then
   echo "Installing Homebrew..."
@@ -144,7 +175,7 @@ fi
 # Named, not inferred: fnm reads the shell from the process tree, which fails
 # without a parent shell (nohup, a fresh VM).
 eval "$(fnm env --shell bash)"
-if ! fnm ls 2>/dev/null | grep -q lts-latest; then
+if ! grep -q lts-latest <<<"$(fnm ls 2>/dev/null)"; then
   echo "Installing Node LTS via fnm..."
   fnm install --lts
 fi

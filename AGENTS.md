@@ -33,18 +33,26 @@ server, setup, services, doctor); configs stay plain files linked from the repo.
 ## Installation & Symlinks
 
 ```bash
-xcode-select --install
+xcode-select --install           # macOS only
 git clone https://github.com/GauthierDoppler/dotfiles.git ~/dotfiles
 cd ~/dotfiles && ./install.sh    # first run: SSH key setup, second run: full install
 ```
 
-`install.sh` is only the bootstrap (Homebrew, atelier, the keyboard layout,
+`install.sh` is only the bootstrap (apt packages on Linux, Homebrew, atelier, the keyboard layout,
 Node, then `atelier setup`, `claude-settings-sync` and `service install`); it
 stops if the atelier build fails. **atelier is cloned once to
 `~/Developer/perso/atelier`** (`$ATELIER_DIR` overrides; private, so over SSH)
 and built from that checkout as it stands: `install.sh` never pulls it, so a
 change there is installed by re-running `install.sh` or `cargo install --locked
 --path . --root ~/.local` in it.
+
+It must set up a Mac, a Linux desktop or a Linux VM on its own. System packages
+(Docker, zsh, Homebrew's requirements) go in its apt list, even if a VM image
+already ships them; user tools go in the `Brewfile`. Docker on macOS is not
+installed.
+The `docker` group, like `dot_zshenv`'s `PATH`, reaches a process only when it
+starts: herdr-core outlives the SSH session that started it, so its terminals
+get the group after `hc server stop`, not at the next login.
 
 `atelier setup [--profile desktop|remote] [--dry-run]` links and stubs from
 **`links.toml`**, the one list of what goes where (format in atelier's
