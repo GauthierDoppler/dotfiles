@@ -66,9 +66,9 @@ if [[ "$OS" == Linux ]]; then
   fi
 
   user="$(id -un)"
-  if getent group docker >/dev/null && ! id -nG "$user" | grep -qw docker; then
+  if getent group docker >/dev/null && ! grep -qw docker <<<"$(id -nG "$user")"; then
     sudo usermod -aG docker "$user"
-    echo "added $user to the docker group (takes effect at the next login)"
+    echo "added $user to the docker group: log in again, and run \`hc server stop\` if herdr-core runs, for its terminals to get it"
   fi
   zsh_path="$(command -v zsh || true)"
   if [[ -n "$zsh_path" && "$(getent passwd "$user" | cut -d: -f7)" != */zsh ]]; then
@@ -175,7 +175,7 @@ fi
 # Named, not inferred: fnm reads the shell from the process tree, which fails
 # without a parent shell (nohup, a fresh VM).
 eval "$(fnm env --shell bash)"
-if ! fnm ls 2>/dev/null | grep -q lts-latest; then
+if ! grep -q lts-latest <<<"$(fnm ls 2>/dev/null)"; then
   echo "Installing Node LTS via fnm..."
   fnm install --lts
 fi

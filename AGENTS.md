@@ -50,6 +50,9 @@ It must set up a Mac, a Linux desktop or a Linux VM on its own. System packages
 (Docker, zsh, Homebrew's requirements) go in its apt list, even if a VM image
 already ships them; user tools go in the `Brewfile`. Docker on macOS is not
 installed.
+The `docker` group, like `dot_zshenv`'s `PATH`, reaches a process only when it
+starts: herdr-core outlives the SSH session that started it, so its terminals
+get the group after `hc server stop`, not at the next login.
 
 `atelier setup [--profile desktop|remote] [--dry-run]` links and stubs from
 **`links.toml`**, the one list of what goes where (format in atelier's
