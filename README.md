@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal development environment for macOS — managed with symlinks.
+Personal development environment for macOS and Linux (desktop or headless VM), managed with symlinks.
 
 ## What's inside
 
@@ -23,14 +23,14 @@ Personal development environment for macOS — managed with symlinks.
 ## Install
 
 ```bash
-xcode-select --install
+xcode-select --install   # macOS only
 git clone https://github.com/GauthierDoppler/dotfiles.git ~/dotfiles
 cd ~/dotfiles && ./install.sh
 ```
 
-First run generates an SSH key and exits. Add the key to GitHub, then run `./install.sh` again for the full setup (Homebrew, CLI tools, desktop apps, Oh My Zsh, atelier, symlinks, Node, Claude Code CLI). [atelier](https://github.com/GauthierDoppler/atelier), the Rust tool behind the tmux pickers, bar, setup and services, is cloned to `~/Developer/perso/atelier` (override with `ATELIER_DIR`) and built from there; `install.sh` never pulls it. Links and stubs are listed in `links.toml`. On a headless Linux machine, pass `--profile remote` (the default off macOS): no casks, no macOS-only formulae, no GUI app configs, no keyboard layout, no background services; herdr-core is installed so the Herdr app can drive the machine over SSH, and the SSH key is printed instead of copied to the clipboard. `atelier setup --dry-run` previews the links and stubs alone.
+First run generates an SSH key and exits. Add the key to GitHub, then run `./install.sh` again for the full setup (Homebrew, CLI tools, desktop apps, Oh My Zsh, atelier, symlinks, Node, Claude Code CLI). [atelier](https://github.com/GauthierDoppler/atelier), the Rust tool behind the tmux pickers, bar, setup and services, is cloned to `~/Developer/perso/atelier` (override with `ATELIER_DIR`) and built from there; `install.sh` never pulls it. Links and stubs are listed in `links.toml`. On Linux, `install.sh` first installs the system packages with `apt` (Homebrew's requirements, zsh, Docker with buildx and compose), adds you to the `docker` group and makes zsh the login shell; it asks for `sudo`. A Linux desktop needs `--profile desktop`. A headless Linux machine uses `--profile remote` (the default off macOS): no casks, no macOS-only formulae, no GUI app configs, no keyboard layout, no background services; herdr-core is installed so the Herdr app can drive the machine over SSH, and the SSH key is printed instead of copied to the clipboard. `atelier setup --dry-run` previews the links and stubs alone.
 
-All dependencies are auto-installed via `Brewfile`. Existing files are backed up as `*.bak`.
+All other dependencies are auto-installed via `Brewfile`. Existing files are backed up as `*.bak`.
 
 ### Symlink map
 
@@ -141,7 +141,7 @@ Auto-installed by `install.sh` via `Brewfile`:
 - [Neovim](https://neovim.io/), [tmux](https://github.com/tmux/tmux), [Ghostty](https://ghostty.org/), [Raycast](https://raycast.com/), [Claude](https://claude.com/)
 - [fnm](https://github.com/Schniz/fnm), [bun](https://bun.sh/), [Go](https://go.dev/)
 - [delta](https://github.com/dandavison/delta), [lazygit](https://github.com/jesseduffield/lazygit), [lazydocker](https://github.com/jesseduffield/lazydocker), [ripgrep](https://github.com/BurntSushi/ripgrep)
-- [Oh My Zsh](https://ohmyz.sh/), [pipx](https://pipx.pypa.io/), [terminal-notifier](https://github.com/julienXX/terminal-notifier)
+- [Oh My Zsh](https://ohmyz.sh/), [pipx](https://pipx.pypa.io/), [uv](https://docs.astral.sh/uv/), [terminal-notifier](https://github.com/julienXX/terminal-notifier)
 - [stylua](https://github.com/JohnnyMorganz/StyLua) — CI checks `nvim/` formatting, so it must be runnable locally
 
 ## Tmux cheatsheet
