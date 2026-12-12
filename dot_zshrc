@@ -73,14 +73,6 @@ fi
 typeset -gA _project_paths _project_names
 
 project() {
-  if [[ $1 == --list ]]; then
-    local entry
-    for entry in ${(ko)_project_paths}; do
-      print -r -- "$entry"$'\t'"${_project_paths[$entry]}"$'\t'"${_project_names[$entry]}"
-    done
-    return 0
-  fi
-
   local name=$1 dir=${2:A} tab=${3:-$1}
 
   if [[ -z ${_project_paths[$name]} ]] && command -v "$name" &>/dev/null; then
